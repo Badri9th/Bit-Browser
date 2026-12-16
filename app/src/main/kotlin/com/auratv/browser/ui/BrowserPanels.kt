@@ -1142,4 +1142,93 @@ object BrowserPanels {
             .create()
         dialog.show()
     }
+
+    fun showQuickMenu(
+        context: Context,
+        isDesktopMode: Boolean,
+        activeDownloadsCount: Int,
+        onForward: () -> Unit,
+        onDownloads: () -> Unit,
+        onBookmarks: () -> Unit,
+        onExtensions: () -> Unit,
+        onToggleDesktop: () -> Unit,
+        onAddShortcut: () -> Unit,
+        onVideoPlayer: () -> Unit,
+        onSettings: () -> Unit
+    ) {
+        val root = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(Color.parseColor("#0F172A"))
+            setPadding(20, 18, 20, 18)
+        }
+
+        lateinit var dialog: AlertDialog
+
+        fun addMenuRow(
+            leftTitle: String,
+            leftColor: Int,
+            onLeft: () -> Unit,
+            rightTitle: String,
+            rightColor: Int,
+            onRight: () -> Unit
+        ) {
+            val row = LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                val lp = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                )
+                lp.bottomMargin = 10
+                layoutParams = lp
+            }
+            val b1 = styledButton(context, leftTitle, leftColor).apply {
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                    marginEnd = 6
+                }
+                setOnClickListener {
+                    dialog.dismiss()
+                    onLeft()
+                }
+            }
+            val b2 = styledButton(context, rightTitle, rightColor).apply {
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                    marginStart = 6
+                }
+                setOnClickListener {
+                    dialog.dismiss()
+                    onRight()
+                }
+            }
+            row.addView(b1)
+            row.addView(b2)
+            root.addView(row)
+        }
+
+        val dlLabel = if (activeDownloadsCount > 0) "Downloads ($activeDownloadsCount)" else "Downloads"
+        val desktopLabel = if (isDesktopMode) "Desktop Mode: ON" else "Desktop Mode: OFF"
+
+        addMenuRow(
+            dlLabel, Color.parseColor("#38BDF8"), onDownloads,
+            "Bookmarks & History", Color.parseColor("#FBBF24"), onBookmarks
+        )
+        addMenuRow(
+            "Extensions Store", Color.parseColor("#A78BFA"), onExtensions,
+            "Video Player / PiP", Color.parseColor("#34D399"), onVideoPlayer
+        )
+        addMenuRow(
+            "+ Add Shortcut", Color.parseColor("#FBBF24"), onAddShortcut,
+            desktopLabel, Color.parseColor("#34D399"), onToggleDesktop
+        )
+        addMenuRow(
+            "Forward ▶", Color.parseColor("#E2E8F0"), onForward,
+            "Settings & Updates", Color.parseColor("#38BDF8"), onSettings
+        )
+
+        dialog = AlertDialog.Builder(context, android.R.style.Theme_Material_Dialog_Alert)
+            .setTitle("Browser Menu")
+            .setView(root)
+            .setNegativeButton("Close", null)
+            .create()
+        dialog.show()
+    }
 }

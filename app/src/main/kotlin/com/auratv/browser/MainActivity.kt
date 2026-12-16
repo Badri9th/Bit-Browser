@@ -29,8 +29,11 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.GridLayout
+import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.ProgressBar
+import android.widget.ScrollView
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
@@ -66,14 +69,13 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var etAddressBar: EditText
     private lateinit var etHomeSearch: EditText
-    private lateinit var btnMouse: Button
-    private lateinit var btnDesktop: Button
-    private lateinit var btnTabs: Button
-    private lateinit var btnDownloads: Button
+    private lateinit var btnMouse: ImageButton
+    private lateinit var btnTabs: TextView
     private lateinit var progressBar: ProgressBar
     private lateinit var webViewContainer: FrameLayout
-    private lateinit var homePageContainer: LinearLayout
+    private lateinit var homePageContainer: ScrollView
     private lateinit var virtualMouseView: VirtualMouseView
+    private var activeDownloadCount: Int = 0
 
     private val storagePermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -129,20 +131,15 @@ class MainActivity : AppCompatActivity() {
         etAddressBar = findViewById(R.id.etAddressBar)
         etHomeSearch = findViewById(R.id.etHomeSearch)
         btnMouse = findViewById(R.id.btnMouse)
-        btnDesktop = findViewById(R.id.btnDesktop)
         btnTabs = findViewById(R.id.btnTabs)
-        btnDownloads = findViewById(R.id.btnDownloads)
         progressBar = findViewById(R.id.progressBar)
         webViewContainer = findViewById(R.id.webViewContainer)
         homePageContainer = findViewById(R.id.homePageContainer)
         virtualMouseView = findViewById(R.id.virtualMouseView)
 
-        findViewById<Button>(R.id.btnBack).setOnClickListener { goBack() }
-        findViewById<Button>(R.id.btnForward).setOnClickListener {
-            getActiveWebView()?.takeIf { it.canGoForward() }?.goForward()
-        }
-        findViewById<Button>(R.id.btnReload).setOnClickListener { reloadOrStop() }
-        findViewById<Button>(R.id.btnHome).setOnClickListener { loadUrlOrSearch(HOME_URL) }
+        findViewById<ImageButton>(R.id.btnBack).setOnClickListener { goBack() }
+        findViewById<ImageButton>(R.id.btnReload).setOnClickListener { reloadOrStop() }
+        findViewById<ImageButton>(R.id.btnHome).setOnClickListener { loadUrlOrSearch(HOME_URL) }
 
         etAddressBar.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_GO || actionId == EditorInfo.IME_ACTION_DONE) {
@@ -157,36 +154,15 @@ class MainActivity : AppCompatActivity() {
                 true
             } else false
         }
-        findViewById<Button>(R.id.btnHomeGo).setOnClickListener {
+        findViewById<TextView>(R.id.btnHomeGo).setOnClickListener {
             loadUrlOrSearch(etHomeSearch.text.toString())
         }
 
-        findViewById<Button>(R.id.btnVoice).setOnClickListener { launchVoiceSearch() }
-
-        findViewById<Button>(R.id.btnBookmarks).setOnClickListener { openBookmarksHistory() }
-
-        findViewById<Button>(R.id.btnVideoPlayer).setOnClickListener {
-            BrowserPanels.showVideoPlayerOptions(
-                context = this,
-                detectedVideoUrl = detectedVideoUrls[activeTabId],
-                onOpenExternalPlayer = { streamUrl -> openInExternalPlayer(streamUrl) },
-                onEnterPiP = { enterPiPMode() }
-            )
-        }
-
-        findViewById<Button>(R.id.btnAddShortcut).setOnClickListener {
-            val tab = currentTab()
-            if (tab.url == HOME_URL) {
-                Toast.makeText(this, "Open a website first to add a shortcut", Toast.LENGTH_SHORT).show()
-            } else {
-                shortcutHelper.promptAddShortcut(tab.title, tab.url) {
-                    setupQuickBookmarks()
-                }
-            }
-        }
+        findViewById<ImageButton>(R.id.btnVoice).setOnClickListener { launchVoiceSearch() }
+        findViewById<ImageButton>(R.id.btnHomeVoice).setOnClickListener { launchVoiceSearch() }
 
         btnMouse.setOnClickListener { toggleMouseMode() }
-        btnDesktop.setOnClickListener { toggleDesktopMode() }
+        updateMouseButtonStyle()
 
         btnTabs.setOnClickListener {
             BrowserPanels.showTabManager(
@@ -200,25 +176,45 @@ class MainActivity : AppCompatActivity() {
             )
         }
 
-        btnDownloads.setOnClickListener {
-            BrowserPanels.showDownloadManager(this, lifecycleScope, downloadEngine)
-        }
-
-        findViewById<Button>(R.id.btnExtensions).setOnClickListener {
-            BrowserPanels.showExtensionsStore(this, lifecycleScope, extensionManager)
-        }
-
-        findViewById<Button>(R.id.btnSettings).setOnClickListener {
-            BrowserPanels.showSettings(
+        findViewById<ImageButton>(R.id.btnMenu).setOnClickListener {
+            val tab = currentTab()
+            BrowserPanels.showQuickMenu(
                 context = this,
-                scope = lifecycleScope,
-                settingsStore = settingsStore,
-                downloadEngine = downloadEngine,
-                hasStoragePermission = hasStoragePermission(),
-                hasInstallPermission = hasInstallPermission(),
-                onRequestStorage = { requestStoragePermissionsIfNeeded() },
-                onRequestInstallUnknown = { openInstallUnknownAppsSettings() },
-                onOpenSetupGuide = { openSetupGuide() }
+                isDesktopMode = tab.isDesktopMode,
+                activeDownloadsCount = activeDownloadCount,
+                onForward = { getActiveWebView()?.takeIf { it.canGoForward() }?.goForward() },
+                onDownloads = { BrowserPanels.showDownloadManager(this, lifecycleScope, downloadEngine) },
+                onBookmarks = { openBookmarksHistory() },
+                onExtensions = { BrowserPanels.showExtensionsStore(this, lifecycleScope, extensionManager) },
+                onToggleDesktop = { toggleDesktopMode() },
+                onAddShortcut = {
+                    if (tab.url == HOME_URL) {
+                        Toast.makeText(this, "Open a website first to add a shortcut", Toast.LENGTH_SHORT).show()
+                    } else {
+                        shortcutHelper.promptAddShortcut(tab.title, tab.url) { setupQuickBookmarks() }
+                    }
+                },
+                onVideoPlayer = {
+                    BrowserPanels.showVideoPlayerOptions(
+                        context = this,
+                        detectedVideoUrl = detectedVideoUrls[activeTabId],
+                        onOpenExternalPlayer = { streamUrl -> openInExternalPlayer(streamUrl) },
+                        onEnterPiP = { enterPiPMode() }
+                    )
+                },
+                onSettings = {
+                    BrowserPanels.showSettings(
+                        context = this,
+                        scope = lifecycleScope,
+                        settingsStore = settingsStore,
+                        downloadEngine = downloadEngine,
+                        hasStoragePermission = hasStoragePermission(),
+                        hasInstallPermission = hasInstallPermission(),
+                        onRequestStorage = { requestStoragePermissionsIfNeeded() },
+                        onRequestInstallUnknown = { openInstallUnknownAppsSettings() },
+                        onOpenSetupGuide = { openSetupGuide() }
+                    )
+                }
             )
         }
     }
@@ -234,26 +230,39 @@ class MainActivity : AppCompatActivity() {
         )
     }
 
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+
     private fun setupQuickBookmarks() {
         val grid = findViewById<GridLayout>(R.id.quickBookmarksGrid)
         grid.removeAllViews()
+        val screenWidthDp = resources.configuration.screenWidthDp
+        val cols = if (screenWidthDp >= 600) 3 else 2
+        grid.columnCount = cols
+
         val bookmarks = shortcutHelper.getSavedShortcuts()
         bookmarks.forEach { item ->
-            val btn = Button(this).apply {
+            val tile = TextView(this).apply {
                 text = item.title
-                isAllCaps = false
-                setTextColor(Color.WHITE)
-                textSize = 15f
+                setTextColor(Color.parseColor("#F1F5F9"))
+                textSize = 14f
+                gravity = android.view.Gravity.CENTER
                 setBackgroundResource(R.drawable.tv_focus_bg)
+                isClickable = true
                 isFocusable = true
-                layoutParams = GridLayout.LayoutParams().apply {
-                    width = 210
-                    height = 100
-                    setMargins(12, 12, 12, 12)
+                maxLines = 1
+                ellipsize = android.text.TextUtils.TruncateAt.END
+                setPadding(dp(12), dp(14), dp(12), dp(14))
+                layoutParams = GridLayout.LayoutParams(
+                    GridLayout.spec(GridLayout.UNDEFINED, 1f),
+                    GridLayout.spec(GridLayout.UNDEFINED, 1f)
+                ).apply {
+                    width = 0
+                    height = dp(58)
+                    setMargins(dp(6), dp(6), dp(6), dp(6))
                 }
                 setOnClickListener { loadUrlOrSearch(item.url) }
             }
-            grid.addView(btn)
+            grid.addView(tile)
         }
     }
 
@@ -270,8 +279,7 @@ class MainActivity : AppCompatActivity() {
     private fun observeDownloads() {
         lifecycleScope.launch {
             downloadEngine.downloads.collectLatest { list ->
-                val active = list.count { it.status == DownloadStatus.DOWNLOADING || it.status == DownloadStatus.QUEUED }
-                btnDownloads.text = if (active > 0) "DL ($active)" else "Downloads"
+                activeDownloadCount = list.count { it.status == DownloadStatus.DOWNLOADING || it.status == DownloadStatus.QUEUED }
             }
         }
     }
@@ -403,9 +411,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun renderActiveTab() {
         val tab = currentTab()
-        btnTabs.text = "Tabs (${tabs.size})"
-        btnDesktop.text = if (tab.isDesktopMode) "PC" else "Mob"
-        btnDesktop.setTextColor(Color.parseColor(if (tab.isDesktopMode) "#34D399" else "#94A3B8"))
+        btnTabs.text = "${tabs.size}"
         etAddressBar.setText(if (tab.url == HOME_URL) "" else tab.url)
 
         if (tab.url == HOME_URL) {
@@ -433,10 +439,14 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun updateMouseButtonStyle() {
+        val tint = if (virtualMouseView.mouseEnabled) Color.parseColor("#38BDF8") else Color.parseColor("#94A3B8")
+        btnMouse.setColorFilter(tint)
+    }
+
     private fun toggleMouseMode() {
         virtualMouseView.mouseEnabled = !virtualMouseView.mouseEnabled
-        btnMouse.text = if (virtualMouseView.mouseEnabled) "Mouse: ON" else "Mouse: OFF"
-        btnMouse.setTextColor(Color.parseColor(if (virtualMouseView.mouseEnabled) "#38BDF8" else "#94A3B8"))
+        updateMouseButtonStyle()
         renderActiveTab()
         Toast.makeText(this, if (virtualMouseView.mouseEnabled) "Virtual Mouse ON" else "Virtual Mouse OFF", Toast.LENGTH_SHORT).show()
     }
@@ -630,7 +640,7 @@ class MainActivity : AppCompatActivity() {
                     return true
                 }
                 KeyEvent.KEYCODE_PROG_YELLOW -> {
-                    btnDownloads.performClick()
+                    BrowserPanels.showDownloadManager(this, lifecycleScope, downloadEngine)
                     return true
                 }
                 KeyEvent.KEYCODE_PROG_BLUE -> {
