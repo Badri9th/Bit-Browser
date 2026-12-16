@@ -1,0 +1,6 @@
+{
+  "versionCode": 3,
+  "versionName": "1.2.0",
+  "apkUrl": "https://github.com/badrinath8/Bit-Browser/releases/download/v1.2.0/AuraTVBrowser-v1.2.0.apk",
+  "changelog": "v1.2.0: Added Voice Search, Bookmarks & History with Cache/Cookies cleaner, External Video Player (VLC/MX) & PiP, Multi-thread 4-8x segmented downloads, and TV Remote Shortcut Mapping (Red/Green/Yellow/Blue & Ch +/-)."
+}

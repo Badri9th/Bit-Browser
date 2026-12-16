@@ -1,0 +1,326 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#0B1120">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <!-- Top TV Toolbar -->
+        <LinearLayout
+            android:id="@+id/topBar"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:background="#0F172A"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp">
+
+            <Button
+                android:id="@+id/btnBack"
+                android:layout_width="44dp"
+                android:layout_height="40dp"
+                android:layout_marginEnd="4dp"
+                android:background="@drawable/tv_focus_bg"
+                android:focusable="true"
+                android:text="◀"
+                android:textColor="#E2E8F0"
+                android:textSize="14sp" />
+
+            <Button
+                android:id="@+id/btnForward"
+                android:layout_width="44dp"
+                android:layout_height="40dp"
+                android:layout_marginEnd="4dp"
+                android:background="@drawable/tv_focus_bg"
+                android:focusable="true"
+                android:text="▶"
+                android:textColor="#E2E8F0"
+                android:textSize="14sp" />
+
+            <Button
+                android:id="@+id/btnReload"
+                android:layout_width="44dp"
+                android:layout_height="40dp"
+                android:layout_marginEnd="4dp"
+                android:background="@drawable/tv_focus_bg"
+                android:focusable="true"
+                android:text="↻"
+                android:textColor="#E2E8F0"
+                android:textSize="16sp" />
+
+            <Button
+                android:id="@+id/btnHome"
+                android:layout_width="48dp"
+                android:layout_height="40dp"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/tv_focus_bg"
+                android:focusable="true"
+                android:text="⌂"
+                android:textColor="#E2E8F0"
+                android:textSize="16sp" />
+
+            <EditText
+                android:id="@+id/etAddressBar"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_marginEnd="8dp"
+                android:layout_weight="1"
+                android:background="@drawable/tv_focus_bg"
+                android:focusable="true"
+                android:hint="Search Google or enter URL..."
+                android:imeOptions="actionGo"
+                android:inputType="textUri"
+                android:maxLines="1"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:singleLine="true"
+                android:textColor="#FFFFFF"
+                android:textColorHint="#64748B"
+                android:textSize="14sp" />
+
+            <Button
+                android:id="@+id/btnVoice"
+                android:layout_width="44dp"
+                android:layout_height="40dp"
+                android:layout_marginEnd="4dp"
+                android:background="@drawable/tv_focus_bg"
+                android:focusable="true"
+                android:text="🎤"
+                android:textColor="#38BDF8"
+                android:textSize="14sp" />
+
+            <Button
+                android:id="@+id/btnBookmarks"
+                android:layout_width="44dp"
+                android:layout_height="40dp"
+                android:layout_marginEnd="4dp"
+                android:background="@drawable/tv_focus_bg"
+                android:focusable="true"
+                android:text="★"
+                android:textColor="#FBBF24"
+                android:textSize="15sp" />
+
+            <Button
+                android:id="@+id/btnVideoPlayer"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:layout_marginEnd="4dp"
+                android:background="@drawable/tv_focus_bg"
+                android:focusable="true"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:text="🎬"
+                android:textColor="#34D399"
+                android:textSize="14sp" />
+
+            <Button
+                android:id="@+id/btnAddShortcut"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:layout_marginEnd="4dp"
+                android:background="@drawable/tv_focus_bg"
+                android:focusable="true"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:text="+Shortcut"
+                android:textAllCaps="false"
+                android:textColor="#FBBF24"
+                android:textSize="12sp" />
+
+            <Button
+                android:id="@+id/btnMouse"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:layout_marginEnd="4dp"
+                android:background="@drawable/tv_focus_bg"
+                android:focusable="true"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:text="Mouse: ON"
+                android:textAllCaps="false"
+                android:textColor="#38BDF8"
+                android:textSize="12sp" />
+
+            <Button
+                android:id="@+id/btnDesktop"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:layout_marginEnd="4dp"
+                android:background="@drawable/tv_focus_bg"
+                android:focusable="true"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:text="PC"
+                android:textAllCaps="false"
+                android:textColor="#34D399"
+                android:textSize="12sp" />
+
+            <Button
+                android:id="@+id/btnTabs"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:layout_marginEnd="4dp"
+                android:background="@drawable/tv_focus_bg"
+                android:focusable="true"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:text="Tabs (1)"
+                android:textAllCaps="false"
+                android:textColor="#E2E8F0"
+                android:textSize="12sp" />
+
+            <Button
+                android:id="@+id/btnDownloads"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:layout_marginEnd="4dp"
+                android:background="@drawable/tv_focus_bg"
+                android:focusable="true"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:text="Downloads"
+                android:textAllCaps="false"
+                android:textColor="#E2E8F0"
+                android:textSize="12sp" />
+
+            <Button
+                android:id="@+id/btnExtensions"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:layout_marginEnd="4dp"
+                android:background="@drawable/tv_focus_bg"
+                android:focusable="true"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:text="Ext"
+                android:textAllCaps="false"
+                android:textColor="#E2E8F0"
+                android:textSize="12sp" />
+
+            <Button
+                android:id="@+id/btnSettings"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:background="@drawable/tv_focus_bg"
+                android:focusable="true"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:text="⚙"
+                android:textColor="#E2E8F0"
+                android:textSize="15sp" />
+        </LinearLayout>
+
+        <ProgressBar
+            android:id="@+id/progressBar"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="3dp"
+            android:max="100"
+            android:progressTint="#38BDF8"
+            android:visibility="gone" />
+
+        <!-- Main Content Area -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <FrameLayout
+                android:id="@+id/webViewContainer"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+
+            <!-- TV Home Start Page -->
+            <LinearLayout
+                android:id="@+id/homePageContainer"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="#0B1120"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:padding="28dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="AuraTV Browser"
+                    android:textColor="#F8FAFC"
+                    android:textSize="30sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="Chromium Engine • Built-in AdBlock • Virtual Mouse • Resumable Downloads"
+                    android:textColor="#94A3B8"
+                    android:textSize="13sp" />
+
+                <LinearLayout
+                    android:layout_width="640dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <EditText
+                        android:id="@+id/etHomeSearch"
+                        android:layout_width="0dp"
+                        android:layout_height="48dp"
+                        android:layout_marginEnd="10dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/tv_focus_bg"
+                        android:focusable="true"
+                        android:hint="Search Google or type any website URL..."
+                        android:imeOptions="actionGo"
+                        android:inputType="textUri"
+                        android:paddingStart="16dp"
+                        android:paddingEnd="16dp"
+                        android:singleLine="true"
+                        android:textColor="#FFFFFF"
+                        android:textColorHint="#64748B"
+                        android:textSize="15sp" />
+
+                    <Button
+                        android:id="@+id/btnHomeGo"
+                        android:layout_width="90dp"
+                        android:layout_height="48dp"
+                        android:background="@drawable/tv_focus_bg"
+                        android:focusable="true"
+                        android:text="Go"
+                        android:textColor="#38BDF8"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <GridLayout
+                    android:id="@+id/quickBookmarksGrid"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="28dp"
+                    android:columnCount="3"
+                    android:useDefaultMargins="true" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp"
+                    android:text="Tip: Press MENU on your TV remote (or Mouse button above) to toggle Virtual Mouse cursor on webpages."
+                    android:textColor="#94A3B8"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <com.auratv.browser.ui.VirtualMouseView
+                android:id="@+id/virtualMouseView"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:visibility="gone" />
+        </FrameLayout>
+    </LinearLayout>
+
+</FrameLayout>
