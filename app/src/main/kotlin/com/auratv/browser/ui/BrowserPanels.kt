@@ -4,12 +4,16 @@ import android.app.AlertDialog
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
+import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.GradientDrawable
 import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
-import android.widget.Button
+import android.view.ViewGroup
 import android.widget.EditText
+import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
+import android.widget.PopupWindow
 import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.SeekBar
@@ -34,29 +38,101 @@ import kotlinx.coroutines.launch
 
 object BrowserPanels {
 
-    private fun styledButton(context: Context, label: String, textColor: Int = Color.WHITE): Button {
-        return Button(context).apply {
+    private fun dp(context: Context, value: Int): Int =
+        (value * context.resources.displayMetrics.density).toInt()
+
+    private fun styledButton(context: Context, label: String, textColor: Int = Color.WHITE): TextView {
+        return TextView(context).apply {
             text = label
-            isAllCaps = false
             setTextColor(textColor)
+            textSize = 13f
+            setTypeface(null, Typeface.BOLD)
+            gravity = Gravity.CENTER
             setBackgroundResource(R.drawable.tv_focus_bg)
+            isClickable = true
             isFocusable = true
-            setPadding(24, 14, 24, 14)
+            setPadding(dp(context, 14), dp(context, 9), dp(context, 14), dp(context, 9))
         }
     }
 
     private fun cardContainer(context: Context): LinearLayout {
         return LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.parseColor("#1E293B"))
-            setPadding(24, 18, 24, 18)
+            background = GradientDrawable().apply {
+                setColor(Color.parseColor("#162033"))
+                cornerRadius = dp(context, 12).toFloat()
+                setStroke(dp(context, 1), Color.parseColor("#243247"))
+            }
+            setPadding(dp(context, 14), dp(context, 12), dp(context, 14), dp(context, 12))
             val lp = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
             )
-            lp.bottomMargin = 14
+            lp.bottomMargin = dp(context, 10)
             layoutParams = lp
         }
+    }
+
+    private fun buildModernDialog(
+        context: Context,
+        title: String?,
+        bodyView: View,
+        cancelable: Boolean = true
+    ): AlertDialog {
+        val wrapper = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            background = GradientDrawable().apply {
+                setColor(Color.parseColor("#0F172A"))
+                cornerRadius = dp(context, 16).toFloat()
+                setStroke(dp(context, 1), Color.parseColor("#26354D"))
+            }
+            setPadding(dp(context, 16), dp(context, 14), dp(context, 16), dp(context, 16))
+        }
+
+        val dialog = AlertDialog.Builder(context)
+            .setView(wrapper)
+            .setCancelable(cancelable)
+            .create()
+
+        if (!title.isNullOrBlank()) {
+            val header = LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                val lp = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                )
+                lp.bottomMargin = dp(context, 10)
+                layoutParams = lp
+            }
+            val tvTitle = TextView(context).apply {
+                text = title
+                setTextColor(Color.parseColor("#F8FAFC"))
+                textSize = 18f
+                setTypeface(null, Typeface.BOLD)
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            }
+            val btnClose = styledButton(context, "✕", Color.parseColor("#94A3B8")).apply {
+                setPadding(dp(context, 12), dp(context, 6), dp(context, 12), dp(context, 6))
+                setOnClickListener { dialog.dismiss() }
+            }
+            header.addView(tvTitle)
+            header.addView(btnClose)
+            wrapper.addView(header)
+
+            val divider = View(context).apply {
+                setBackgroundColor(Color.parseColor("#1E293B"))
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    dp(context, 1)
+                ).apply { bottomMargin = dp(context, 12) }
+            }
+            wrapper.addView(divider)
+        }
+
+        wrapper.addView(bodyView)
+        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        return dialog
     }
 
     fun showTabManager(
@@ -159,11 +235,7 @@ object BrowserPanels {
         }
         root.addView(scroll)
 
-        dialog = AlertDialog.Builder(context, android.R.style.Theme_Material_Dialog_Alert)
-            .setTitle("Tab Manager (${tabs.size})")
-            .setView(root)
-            .setNegativeButton("Close", null)
-            .create()
+        dialog = buildModernDialog(context, "Tab Manager (${tabs.size})", root)
         dialog.show()
     }
 
@@ -345,15 +417,18 @@ object BrowserPanels {
             })
         }
 
-        root.addView(filterRow)
+        val filterScroll = HorizontalScrollView(context).apply {
+            isHorizontalScrollBarEnabled = false
+            val lp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+            lp.bottomMargin = dp(context, 10)
+            layoutParams = lp
+            addView(filterRow)
+        }
+        root.addView(filterScroll)
         root.addView(scroll)
 
         var collectJob: Job? = null
-        val dialog = AlertDialog.Builder(context, android.R.style.Theme_Material_Dialog_Alert)
-            .setTitle("Download Manager")
-            .setView(root)
-            .setNegativeButton("Close", null)
-            .create()
+        val dialog = buildModernDialog(context, "Download Manager", root)
 
         dialog.setOnShowListener {
             collectJob = scope.launch {
@@ -572,11 +647,7 @@ object BrowserPanels {
 
         renderAll()
 
-        AlertDialog.Builder(context, android.R.style.Theme_Material_Dialog_Alert)
-            .setTitle("Extensions & Store")
-            .setView(root)
-            .setNegativeButton("Close", null)
-            .show()
+        buildModernDialog(context, "Extensions & Store", root).show()
     }
 
     fun showSettings(
@@ -757,11 +828,7 @@ object BrowserPanels {
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 600)
         }
 
-        AlertDialog.Builder(context, android.R.style.Theme_Material_Dialog_Alert)
-            .setTitle("Settings")
-            .setView(scroll)
-            .setNegativeButton("Close", null)
-            .show()
+        buildModernDialog(context, "Settings", scroll).show()
     }
 
     fun showSetupGuide(
@@ -910,10 +977,7 @@ object BrowserPanels {
 
         renderStep()
 
-        dialog = AlertDialog.Builder(context, android.R.style.Theme_Material_Dialog_Alert)
-            .setView(root)
-            .setCancelable(false)
-            .create()
+        dialog = buildModernDialog(context, "AuraTV Setup Guide", root, cancelable = false)
         dialog.show()
     }
 
@@ -1076,11 +1140,7 @@ object BrowserPanels {
 
         render()
 
-        dialog = AlertDialog.Builder(context, android.R.style.Theme_Material_Dialog_Alert)
-            .setTitle("Bookmarks, History & Cache")
-            .setView(root)
-            .setNegativeButton("Close", null)
-            .create()
+        dialog = buildModernDialog(context, "Bookmarks, History & Cache", root)
         dialog.show()
     }
 
@@ -1135,16 +1195,13 @@ object BrowserPanels {
         })
         root.addView(btnRow)
 
-        dialog = AlertDialog.Builder(context, android.R.style.Theme_Material_Dialog_Alert)
-            .setTitle("External Video Player & PiP")
-            .setView(root)
-            .setNegativeButton("Close", null)
-            .create()
+        dialog = buildModernDialog(context, "External Video Player & PiP", root)
         dialog.show()
     }
 
     fun showQuickMenu(
         context: Context,
+        anchorView: View,
         isDesktopMode: Boolean,
         activeDownloadsCount: Int,
         onForward: () -> Unit,
@@ -1156,79 +1213,62 @@ object BrowserPanels {
         onVideoPlayer: () -> Unit,
         onSettings: () -> Unit
     ) {
-        val root = LinearLayout(context).apply {
+        val menuContainer = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.parseColor("#0F172A"))
-            setPadding(20, 18, 20, 18)
+            background = GradientDrawable().apply {
+                setColor(Color.parseColor("#0F172A"))
+                cornerRadius = dp(context, 14).toFloat()
+                setStroke(dp(context, 1), Color.parseColor("#26354D"))
+            }
+            setPadding(dp(context, 8), dp(context, 8), dp(context, 8), dp(context, 8))
         }
 
-        lateinit var dialog: AlertDialog
+        val popup = PopupWindow(
+            menuContainer,
+            dp(context, 250),
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            true
+        ).apply {
+            isOutsideTouchable = true
+            elevation = dp(context, 12).toFloat()
+            setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        }
 
-        fun addMenuRow(
-            leftTitle: String,
-            leftColor: Int,
-            onLeft: () -> Unit,
-            rightTitle: String,
-            rightColor: Int,
-            onRight: () -> Unit
-        ) {
-            val row = LinearLayout(context).apply {
-                orientation = LinearLayout.HORIZONTAL
-                val lp = LinearLayout.LayoutParams(
+        fun addMenuItem(label: String, accentColor: Int, onClick: () -> Unit) {
+            val item = TextView(context).apply {
+                text = label
+                setTextColor(accentColor)
+                textSize = 14f
+                setTypeface(null, Typeface.BOLD)
+                gravity = Gravity.START or Gravity.CENTER_VERTICAL
+                setBackgroundResource(R.drawable.tv_focus_bg)
+                isClickable = true
+                isFocusable = true
+                setPadding(dp(context, 14), dp(context, 11), dp(context, 14), dp(context, 11))
+                layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
-                )
-                lp.bottomMargin = 10
-                layoutParams = lp
-            }
-            val b1 = styledButton(context, leftTitle, leftColor).apply {
-                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
-                    marginEnd = 6
-                }
+                ).apply { bottomMargin = dp(context, 4) }
                 setOnClickListener {
-                    dialog.dismiss()
-                    onLeft()
+                    popup.dismiss()
+                    onClick()
                 }
             }
-            val b2 = styledButton(context, rightTitle, rightColor).apply {
-                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
-                    marginStart = 6
-                }
-                setOnClickListener {
-                    dialog.dismiss()
-                    onRight()
-                }
-            }
-            row.addView(b1)
-            row.addView(b2)
-            root.addView(row)
+            menuContainer.addView(item)
         }
 
-        val dlLabel = if (activeDownloadsCount > 0) "Downloads ($activeDownloadsCount)" else "Downloads"
-        val desktopLabel = if (isDesktopMode) "Desktop Mode: ON" else "Desktop Mode: OFF"
+        val dlLabel = if (activeDownloadsCount > 0) "⬇  Downloads ($activeDownloadsCount)" else "⬇  Downloads"
+        val desktopLabel = if (isDesktopMode) "🖥  Desktop Mode: ON" else "📱  Desktop Mode: OFF"
 
-        addMenuRow(
-            dlLabel, Color.parseColor("#38BDF8"), onDownloads,
-            "Bookmarks & History", Color.parseColor("#FBBF24"), onBookmarks
-        )
-        addMenuRow(
-            "Extensions Store", Color.parseColor("#A78BFA"), onExtensions,
-            "Video Player / PiP", Color.parseColor("#34D399"), onVideoPlayer
-        )
-        addMenuRow(
-            "+ Add Shortcut", Color.parseColor("#FBBF24"), onAddShortcut,
-            desktopLabel, Color.parseColor("#34D399"), onToggleDesktop
-        )
-        addMenuRow(
-            "Forward ▶", Color.parseColor("#E2E8F0"), onForward,
-            "Settings & Updates", Color.parseColor("#38BDF8"), onSettings
-        )
+        addMenuItem("▶  Forward", Color.parseColor("#E2E8F0"), onForward)
+        addMenuItem(dlLabel, Color.parseColor("#38BDF8"), onDownloads)
+        addMenuItem("★  Bookmarks & History", Color.parseColor("#FBBF24"), onBookmarks)
+        addMenuItem("🧩  Extensions Store", Color.parseColor("#A78BFA"), onExtensions)
+        addMenuItem("🎬  Video Player / PiP", Color.parseColor("#34D399"), onVideoPlayer)
+        addMenuItem("＋  Add Shortcut", Color.parseColor("#FBBF24"), onAddShortcut)
+        addMenuItem(desktopLabel, Color.parseColor("#34D399"), onToggleDesktop)
+        addMenuItem("⚙  Settings & Updates", Color.parseColor("#38BDF8"), onSettings)
 
-        dialog = AlertDialog.Builder(context, android.R.style.Theme_Material_Dialog_Alert)
-            .setTitle("Browser Menu")
-            .setView(root)
-            .setNegativeButton("Close", null)
-            .create()
-        dialog.show()
+        popup.showAsDropDown(anchorView, -dp(context, 210), dp(context, 6))
     }
 }

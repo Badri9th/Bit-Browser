@@ -1,12 +1,12 @@
 {
-  "versionCode": 5,
-  "versionName": "1.2.2",
-  "apkUrl": "https://github.com/badrinath8/Bit-Browser/releases/download/v1.2.2/AuraTVBrowser-v1.2.2.apk",
-  "changelog": "v1.2.2: Redesigned lightweight UI with crisp vector icons, pill address bar with integrated voice mic, responsive Speed Dial grid, and Quick Menu drawer so it looks clean on every screen size.",
+  "versionCode": 6,
+  "versionName": "1.2.3",
+  "apkUrl": "https://github.com/badrinath8/Bit-Browser/releases/download/v1.2.3/AuraTVBrowser-v1.2.3.apk",
+  "changelog": "v1.2.3: Replaced legacy grey AlertDialog chrome with modern rounded dark cards and an anchored Hamburger Dropdown menu.",
   "beta": {
-    "versionCode": 5,
-    "versionName": "1.2.2",
-    "apkUrl": "https://github.com/badrinath8/Bit-Browser/releases/download/v1.2.2/AuraTVBrowser-v1.2.2.apk",
-    "changelog": "v1.2.2: Redesigned lightweight UI for phones, tablets, and Android TVs."
+    "versionCode": 6,
+    "versionName": "1.2.3",
+    "apkUrl": "https://github.com/badrinath8/Bit-Browser/releases/download/v1.2.3/AuraTVBrowser-v1.2.3.apk",
+    "changelog": "v1.2.3: Sleek anchored Hamburger dropdown and unified modern dark dialog styling."
   }
 }

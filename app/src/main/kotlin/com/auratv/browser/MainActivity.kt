@@ -176,10 +176,11 @@ class MainActivity : AppCompatActivity() {
             )
         }
 
-        findViewById<ImageButton>(R.id.btnMenu).setOnClickListener {
+        findViewById<ImageButton>(R.id.btnMenu).setOnClickListener { menuBtn ->
             val tab = currentTab()
             BrowserPanels.showQuickMenu(
                 context = this,
+                anchorView = menuBtn,
                 isDesktopMode = tab.isDesktopMode,
                 activeDownloadsCount = activeDownloadCount,
                 onForward = { getActiveWebView()?.takeIf { it.canGoForward() }?.goForward() },
