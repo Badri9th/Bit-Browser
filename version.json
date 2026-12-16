@@ -1,6 +1,12 @@
 {
-  "versionCode": 3,
-  "versionName": "1.2.0",
-  "apkUrl": "https://github.com/badrinath8/Bit-Browser/releases/download/v1.2.0/AuraTVBrowser-v1.2.0.apk",
-  "changelog": "v1.2.0: Added Voice Search, Bookmarks & History with Cache/Cookies cleaner, External Video Player (VLC/MX) & PiP, Multi-thread 4-8x segmented downloads, and TV Remote Shortcut Mapping (Red/Green/Yellow/Blue & Ch +/-)."
+  "versionCode": 4,
+  "versionName": "1.2.1",
+  "apkUrl": "https://github.com/badrinath8/Bit-Browser/releases/download/v1.2.1/AuraTVBrowser-v1.2.1.apk",
+  "changelog": "v1.2.1: Fixed startup NullPointerException in ExtensionManager on fresh installs, added Beta version update channel toggle in Settings, and added GitHub Actions CI/CD release workflow.",
+  "beta": {
+    "versionCode": 4,
+    "versionName": "1.2.1",
+    "apkUrl": "https://github.com/badrinath8/Bit-Browser/releases/download/v1.2.1/AuraTVBrowser-v1.2.1.apk",
+    "changelog": "v1.2.1: Latest build with startup crash fix and Beta update channel toggle."
+  }
 }

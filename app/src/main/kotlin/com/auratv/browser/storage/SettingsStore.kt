@@ -25,7 +25,8 @@ class SettingsStore(context: Context) {
                 ?: BuildConfig.DEFAULT_UPDATE_URL,
             mouseSpeed = prefs.getFloat("mouse_speed", 18f),
             autoCheckUpdates = prefs.getBoolean("auto_check_updates", false),
-            hasCompletedSetup = prefs.getBoolean("has_completed_setup", false)
+            hasCompletedSetup = prefs.getBoolean("has_completed_setup", false),
+            betaUpdatesEnabled = prefs.getBoolean("beta_updates_enabled", false)
         )
     }
 
@@ -41,6 +42,7 @@ class SettingsStore(context: Context) {
             .putFloat("mouse_speed", next.mouseSpeed)
             .putBoolean("auto_check_updates", next.autoCheckUpdates)
             .putBoolean("has_completed_setup", next.hasCompletedSetup)
+            .putBoolean("beta_updates_enabled", next.betaUpdatesEnabled)
             .apply()
     }
 }

@@ -22,10 +22,6 @@ class ExtensionManager(context: Context) {
     private val _installed = MutableStateFlow<List<BrowserExtension>>(emptyList())
     val installed: StateFlow<List<BrowserExtension>> = _installed.asStateFlow()
 
-    init {
-        load()
-    }
-
     val builtInStore: List<StoreScriptEntry> = listOf(
         StoreScriptEntry(
             id = "builtin-yt-ad-skip",
@@ -120,6 +116,10 @@ class ExtensionManager(context: Context) {
             installsCount = 29100
         )
     )
+
+    init {
+        load()
+    }
 
     private fun load() {
         if (!storeFile.exists()) {

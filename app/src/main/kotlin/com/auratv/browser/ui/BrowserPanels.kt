@@ -650,6 +650,15 @@ object BrowserPanels {
             setTextColor(Color.parseColor("#94A3B8"))
             textSize = 12f
         }
+        val swBetaUpdates = Switch(context).apply {
+            text = "Beta version (receive beta pre-release updates)"
+            setTextColor(Color.WHITE)
+            isChecked = current.betaUpdatesEnabled
+            setPadding(0, 6, 0, 10)
+            setOnCheckedChangeListener { _, checked ->
+                settingsStore.update { it.copy(betaUpdatesEnabled = checked) }
+            }
+        }
         val btnCheckUpdate = styledButton(context, "Check for Updates", Color.parseColor("#38BDF8"))
         val btnDownloadUpdate = styledButton(context, "Download & Install Update", Color.parseColor("#34D399")).apply {
             visibility = View.GONE
@@ -657,13 +666,15 @@ object BrowserPanels {
 
         btnCheckUpdate.setOnClickListener {
             val url = etVersionUrl.text.toString().trim()
-            settingsStore.update { it.copy(githubVersionJsonUrl = url) }
-            tvUpdateStatus.text = "Checking $url ..."
+            val includeBeta = swBetaUpdates.isChecked
+            settingsStore.update { it.copy(githubVersionJsonUrl = url, betaUpdatesEnabled = includeBeta) }
+            tvUpdateStatus.text = "Checking $url (${if (includeBeta) "Beta + Stable" else "Stable"})..."
             scope.launch {
-                GitHubUpdater.checkForUpdate(url)
+                GitHubUpdater.checkForUpdate(url, includeBeta = includeBeta)
                     .onSuccess { info ->
+                        val channelTag = if (info.isBeta) "[BETA] " else "[STABLE] "
                         if (info.isUpdateAvailable) {
-                            tvUpdateStatus.text = "Update v${info.versionName} available: ${info.changelog}"
+                            tvUpdateStatus.text = "${channelTag}Update v${info.versionName} available: ${info.changelog}"
                             tvUpdateStatus.setTextColor(Color.parseColor("#34D399"))
                             btnDownloadUpdate.visibility = View.VISIBLE
                             btnDownloadUpdate.setOnClickListener {
@@ -671,7 +682,7 @@ object BrowserPanels {
                                 Toast.makeText(context, "Downloading update v${info.versionName}...", Toast.LENGTH_SHORT).show()
                             }
                         } else {
-                            tvUpdateStatus.text = "Already on the latest version (v${info.versionName})."
+                            tvUpdateStatus.text = "${channelTag}Already on the latest version (v${info.versionName})."
                             tvUpdateStatus.setTextColor(Color.parseColor("#94A3B8"))
                         }
                     }
@@ -683,6 +694,7 @@ object BrowserPanels {
         }
 
         updateCard.addView(etVersionUrl)
+        updateCard.addView(swBetaUpdates)
         updateCard.addView(btnCheckUpdate)
         updateCard.addView(btnDownloadUpdate)
         updateCard.addView(tvUpdateStatus)

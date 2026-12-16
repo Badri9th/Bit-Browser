@@ -84,7 +84,8 @@ data class AppUpdateInfo(
     val versionName: String,
     val apkUrl: String,
     val changelog: String,
-    val isUpdateAvailable: Boolean
+    val isUpdateAvailable: Boolean,
+    val isBeta: Boolean = false
 )
 
 data class AppSettings(
@@ -95,7 +96,8 @@ data class AppSettings(
     val githubVersionJsonUrl: String = "",
     val mouseSpeed: Float = 18f,
     val autoCheckUpdates: Boolean = false,
-    val hasCompletedSetup: Boolean = false
+    val hasCompletedSetup: Boolean = false,
+    val betaUpdatesEnabled: Boolean = false
 )
 
 enum class ActivePanel {

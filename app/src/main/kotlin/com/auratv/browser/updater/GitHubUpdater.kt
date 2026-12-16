@@ -9,7 +9,10 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 object GitHubUpdater {
-    suspend fun checkForUpdate(versionJsonUrl: String): Result<AppUpdateInfo> = withContext(Dispatchers.IO) {
+    suspend fun checkForUpdate(
+        versionJsonUrl: String,
+        includeBeta: Boolean = false
+    ): Result<AppUpdateInfo> = withContext(Dispatchers.IO) {
         runCatching {
             val cleanUrl = versionJsonUrl.trim()
             require(cleanUrl.startsWith("http://") || cleanUrl.startsWith("https://")) {
@@ -30,17 +33,31 @@ object GitHubUpdater {
             conn.disconnect()
 
             val json = JSONObject(text)
-            val remoteCode = json.getInt("versionCode")
-            val remoteName = json.optString("versionName", remoteCode.toString())
-            val apkUrl = json.getString("apkUrl")
-            val changelog = json.optString("changelog", "Bug fixes and performance improvements.")
+            var chosenCode = json.getInt("versionCode")
+            var chosenName = json.optString("versionName", chosenCode.toString())
+            var chosenUrl = json.getString("apkUrl")
+            var chosenChangelog = json.optString("changelog", "Bug fixes and performance improvements.")
+            var isBeta = false
+
+            if (includeBeta && json.has("beta") && !json.isNull("beta")) {
+                val betaObj = json.getJSONObject("beta")
+                val betaCode = betaObj.optInt("versionCode", 0)
+                if (betaCode >= chosenCode && betaObj.has("apkUrl")) {
+                    chosenCode = betaCode
+                    chosenName = betaObj.optString("versionName", "$betaCode-beta")
+                    chosenUrl = betaObj.getString("apkUrl")
+                    chosenChangelog = betaObj.optString("changelog", "Beta preview build.")
+                    isBeta = true
+                }
+            }
 
             AppUpdateInfo(
-                versionCode = remoteCode,
-                versionName = remoteName,
-                apkUrl = apkUrl,
-                changelog = changelog,
-                isUpdateAvailable = remoteCode > BuildConfig.VERSION_CODE
+                versionCode = chosenCode,
+                versionName = chosenName,
+                apkUrl = chosenUrl,
+                changelog = chosenChangelog,
+                isUpdateAvailable = chosenCode > BuildConfig.VERSION_CODE,
+                isBeta = isBeta
             )
         }
     }
