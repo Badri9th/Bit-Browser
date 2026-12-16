@@ -11,8 +11,8 @@ android {
     applicationId = "com.auratv.browser"
     minSdk = 26
     targetSdk = 34
-    versionCode = 6
-    versionName = "1.2.3"
+    versionCode = 7
+    versionName = "1.3.0"
 
     buildConfigField(
       "String",
@@ -36,7 +36,8 @@ android {
     }
     release {
       signingConfig = signingConfigs.getByName("release")
-      isMinifyEnabled = false
+      isMinifyEnabled = true
+      isShrinkResources = true
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
     }
   }

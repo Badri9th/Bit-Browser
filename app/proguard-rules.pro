@@ -1,0 +1,3 @@
+-keepattributes *Annotation*
+-keep class com.auratv.browser.** { *; }
+-dontwarn android.webkit.**

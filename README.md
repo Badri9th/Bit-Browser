@@ -1,6 +1,7 @@
 # AuraTV Browser (Bit-Browser) — Fast Chromium Web Browser for Android TV
 
-[![Version](https://img.shields.io/badge/version-v1.2.0-38BDF8.svg)](https://github.com/badrinath8/Bit-Browser/releases)
+[![Version](https://img.shields.io/badge/version-v1.3.0-38BDF8.svg)](https://github.com/badrinath8/Bit-Browser/releases)
+[![APK Size](https://img.shields.io/badge/APK%20Size-~2.1%20MB%20(R8)-10B981.svg)](https://github.com/badrinath8/Bit-Browser/releases)
 [![Android](https://img.shields.io/badge/Android-8.0%2B%20(TV%20%26%20Box)-10B981.svg)](https://github.com/badrinath8/Bit-Browser)
 [![RAM](https://img.shields.io/badge/Optimized%20For-2GB%20RAM%20Android%209%20TV-FBBF24.svg)](https://github.com/badrinath8/Bit-Browser)
 

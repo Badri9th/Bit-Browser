@@ -1,12 +1,12 @@
 {
-  "versionCode": 6,
-  "versionName": "1.2.3",
-  "apkUrl": "https://github.com/badrinath8/Bit-Browser/releases/download/v1.2.3/AuraTVBrowser-v1.2.3.apk",
-  "changelog": "v1.2.3: Replaced legacy grey AlertDialog chrome with modern rounded dark cards and an anchored Hamburger Dropdown menu.",
+  "versionCode": 7,
+  "versionName": "1.3.0",
+  "apkUrl": "https://github.com/badrinath8/Bit-Browser/releases/download/v1.3.0/AuraTVBrowser-v1.3.0.apk",
+  "changelog": "v1.3.0: Complete dark-glass UI redesign across Start Page and all 8 dialogs, R8 code/resource shrinking for smaller APK & faster 2GB RAM performance, and automatic background tab trimming on low memory.",
   "beta": {
-    "versionCode": 6,
-    "versionName": "1.2.3",
-    "apkUrl": "https://github.com/badrinath8/Bit-Browser/releases/download/v1.2.3/AuraTVBrowser-v1.2.3.apk",
-    "changelog": "v1.2.3: Sleek anchored Hamburger dropdown and unified modern dark dialog styling."
+    "versionCode": 7,
+    "versionName": "1.3.0",
+    "apkUrl": "https://github.com/badrinath8/Bit-Browser/releases/download/v1.3.0/AuraTVBrowser-v1.3.0.apk",
+    "changelog": "v1.3.0: Full UI polish, custom dark-glass dialogs, R8 optimization & automatic low-RAM tab trimming."
   }
 }

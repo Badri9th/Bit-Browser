@@ -240,30 +240,86 @@ class MainActivity : AppCompatActivity() {
         val cols = if (screenWidthDp >= 600) 3 else 2
         grid.columnCount = cols
 
+        val heroSub = findViewById<TextView>(R.id.tvHeroSubtitle)
+        val adBlockLabel = if (settingsStore.settings.value.adBlockEnabled) "AdBlock ON" else "AdBlock OFF"
+        heroSub.text = "Chromium  •  $adBlockLabel  •  2GB RAM Optimized"
+
+        val accentPalette = listOf(
+            Color.parseColor("#EF4444"),
+            Color.parseColor("#3B82F6"),
+            Color.parseColor("#8B5CF6"),
+            Color.parseColor("#10B981"),
+            Color.parseColor("#F59E0B"),
+            Color.parseColor("#06B6D4")
+        )
+
         val bookmarks = shortcutHelper.getSavedShortcuts()
-        bookmarks.forEach { item ->
-            val tile = TextView(this).apply {
-                text = item.title
-                setTextColor(Color.parseColor("#F1F5F9"))
-                textSize = 14f
-                gravity = android.view.Gravity.CENTER
+        bookmarks.forEachIndexed { idx, item ->
+            val accent = accentPalette[idx % accentPalette.size]
+            val badgeBg = Color.argb(42, Color.red(accent), Color.green(accent), Color.blue(accent))
+            val host = try {
+                Uri.parse(item.url).host?.removePrefix("www.") ?: item.url
+            } catch (_: Exception) {
+                item.url
+            }
+
+            val card = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = android.view.Gravity.CENTER_VERTICAL
                 setBackgroundResource(R.drawable.tv_focus_bg)
                 isClickable = true
                 isFocusable = true
-                maxLines = 1
-                ellipsize = android.text.TextUtils.TruncateAt.END
-                setPadding(dp(12), dp(14), dp(12), dp(14))
+                setPadding(dp(12), dp(10), dp(12), dp(10))
                 layoutParams = GridLayout.LayoutParams(
                     GridLayout.spec(GridLayout.UNDEFINED, 1f),
                     GridLayout.spec(GridLayout.UNDEFINED, 1f)
                 ).apply {
                     width = 0
-                    height = dp(58)
-                    setMargins(dp(6), dp(6), dp(6), dp(6))
+                    height = dp(64)
+                    setMargins(dp(5), dp(5), dp(5), dp(5))
                 }
                 setOnClickListener { loadUrlOrSearch(item.url) }
             }
-            grid.addView(tile)
+
+            val badge = TextView(this).apply {
+                text = item.title.take(1).uppercase()
+                setTextColor(accent)
+                textSize = 15f
+                setTypeface(null, android.graphics.Typeface.BOLD)
+                gravity = android.view.Gravity.CENTER
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    setColor(badgeBg)
+                    cornerRadius = dp(10).toFloat()
+                    setStroke(dp(1), Color.argb(90, Color.red(accent), Color.green(accent), Color.blue(accent)))
+                }
+                layoutParams = LinearLayout.LayoutParams(dp(36), dp(36)).apply {
+                    marginEnd = dp(10)
+                }
+            }
+
+            val col = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            }
+            col.addView(TextView(this).apply {
+                text = item.title
+                setTextColor(Color.parseColor("#F8FAFC"))
+                textSize = 13.5f
+                setTypeface(null, android.graphics.Typeface.BOLD)
+                maxLines = 1
+                ellipsize = android.text.TextUtils.TruncateAt.END
+            })
+            col.addView(TextView(this).apply {
+                text = host
+                setTextColor(Color.parseColor("#64748B"))
+                textSize = 11f
+                maxLines = 1
+                ellipsize = android.text.TextUtils.TruncateAt.END
+            })
+
+            card.addView(badge)
+            card.addView(col)
+            grid.addView(card)
         }
     }
 
@@ -697,6 +753,20 @@ class MainActivity : AppCompatActivity() {
             }
         }
         return super.dispatchKeyEvent(event)
+    }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (level >= TRIM_MEMORY_RUNNING_LOW) {
+            val toRemove = webViews.keys.filter { it != activeTabId }
+            toRemove.forEach { id ->
+                webViews.remove(id)?.apply {
+                    stopLoading()
+                    destroy()
+                }
+                updateTab(id) { it.copy(isSuspended = true) }
+            }
+        }
     }
 
     override fun onDestroy() {

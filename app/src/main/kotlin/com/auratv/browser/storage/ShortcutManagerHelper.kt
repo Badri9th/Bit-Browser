@@ -1,12 +1,19 @@
 package com.auratv.browser.storage
 
-import android.app.AlertDialog
+import android.app.Dialog
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.GradientDrawable
 import android.net.Uri
+import android.view.Gravity
+import android.view.Window
+import android.view.WindowManager
 import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.TextView
 import android.widget.Toast
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
@@ -20,6 +27,8 @@ data class SavedShortcut(val title: String, val url: String)
 
 class ShortcutManagerHelper(private val context: Context) {
     private val prefs = context.getSharedPreferences("auratv_shortcuts", Context.MODE_PRIVATE)
+
+    private fun dp(value: Int): Int = (value * context.resources.displayMetrics.density).toInt()
 
     fun getSavedShortcuts(): List<SavedShortcut> {
         val raw = prefs.getString("items", null) ?: return defaultShortcuts()
@@ -65,33 +74,110 @@ class ShortcutManagerHelper(private val context: Context) {
         currentUrl: String,
         onStartPageUpdated: () -> Unit
     ) {
-        val root = LinearLayout(context).apply {
+        val dialog = Dialog(context).apply { requestWindowFeature(Window.FEATURE_NO_TITLE) }
+
+        val shell = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.parseColor("#0F172A"))
-            setPadding(24, 20, 24, 20)
+            background = GradientDrawable().apply {
+                setColor(Color.parseColor("#0D1526"))
+                cornerRadius = dp(20).toFloat()
+                setStroke(dp(1), Color.parseColor("#24344F"))
+            }
+            setPadding(dp(18), dp(16), dp(18), dp(18))
         }
+
+        shell.addView(TextView(context).apply {
+            text = "Add Website Shortcut"
+            setTextColor(Color.parseColor("#F8FAFC"))
+            textSize = 18f
+            setTypeface(null, Typeface.BOLD)
+        })
+        shell.addView(TextView(context).apply {
+            text = "Pins to Home Screen (if supported by your launcher) and adds to Start Page."
+            setTextColor(Color.parseColor("#94A3B8"))
+            textSize = 12f
+            setPadding(0, dp(4), 0, dp(14))
+        })
+
         val etName = EditText(context).apply {
             setText(currentTitle.ifBlank { Uri.parse(currentUrl).host ?: "Website" })
             hint = "Shortcut name"
             setTextColor(Color.WHITE)
             setHintTextColor(Color.parseColor("#64748B"))
-            setBackgroundResource(R.drawable.tv_focus_bg)
-            setPadding(16, 12, 16, 12)
+            textSize = 14f
+            background = GradientDrawable().apply {
+                setColor(Color.parseColor("#0A101E"))
+                cornerRadius = dp(12).toFloat()
+                setStroke(dp(1), Color.parseColor("#24344F"))
+            }
+            setPadding(dp(14), dp(11), dp(14), dp(11))
             isSingleLine = true
         }
-        root.addView(etName)
+        shell.addView(etName)
 
-        AlertDialog.Builder(context, android.R.style.Theme_Material_Dialog_Alert)
-            .setTitle("Add Website Shortcut")
-            .setMessage("Pins to Home Screen (if supported by your TV launcher) and adds to Start Page.")
-            .setView(root)
-            .setPositiveButton("Add Shortcut") { _, _ ->
+        val btnRow = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.END
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = dp(16) }
+        }
+
+        val btnCancel = TextView(context).apply {
+            text = "Cancel"
+            setTextColor(Color.parseColor("#94A3B8"))
+            textSize = 13f
+            setTypeface(null, Typeface.BOLD)
+            background = GradientDrawable().apply {
+                setColor(Color.parseColor("#162136"))
+                cornerRadius = dp(10).toFloat()
+                setStroke(dp(1), Color.parseColor("#24344F"))
+            }
+            setPadding(dp(16), dp(9), dp(16), dp(9))
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { dialog.dismiss() }
+        }
+
+        val btnAdd = TextView(context).apply {
+            text = "Add Shortcut"
+            setTextColor(Color.parseColor("#38BDF8"))
+            textSize = 13f
+            setTypeface(null, Typeface.BOLD)
+            background = GradientDrawable().apply {
+                setColor(Color.parseColor("#10324D"))
+                cornerRadius = dp(10).toFloat()
+                setStroke(dp(1), Color.parseColor("#38BDF8"))
+            }
+            setPadding(dp(16), dp(9), dp(16), dp(9))
+            isClickable = true
+            isFocusable = true
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { marginStart = dp(10) }
+            setOnClickListener {
                 val label = etName.text.toString().trim().ifBlank { "Shortcut" }
                 addShortcut(label, currentUrl)
                 onStartPageUpdated()
+                dialog.dismiss()
             }
-            .setNegativeButton("Cancel", null)
-            .show()
+        }
+
+        btnRow.addView(btnCancel)
+        btnRow.addView(btnAdd)
+        shell.addView(btnRow)
+
+        dialog.setContentView(shell)
+        dialog.window?.apply {
+            setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+            addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+            setDimAmount(0.76f)
+            val dm = context.resources.displayMetrics
+            setLayout(minOf((dm.widthPixels * 0.90f).toInt(), dp(520)), WindowManager.LayoutParams.WRAP_CONTENT)
+        }
+        dialog.show()
     }
 
     private fun addShortcut(title: String, url: String) {
